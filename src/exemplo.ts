@@ -9,7 +9,13 @@ const FOTOS: Pick<Item, 'id' | 'comodo' | 'nota' | 'marca' | 'veredito'>[] = [
     marca: { x: 0.27, y: 0.86 },
     veredito: 'ja-tava',
   },
-  { id: 'parede', comodo: 'Sala', nota: 'Parede lisa, sem nenhum furo.', veredito: 'conserto' },
+  {
+    id: 'parede',
+    comodo: 'Sala',
+    nota: 'Parede lisa na entrada. Na saída, dois furos de quadro.',
+    marca: { x: 0.356, y: 0.26 },
+    veredito: 'conserto',
+  },
   {
     id: 'sala',
     comodo: 'Sala',
@@ -34,7 +40,7 @@ export async function carregarExemplo(): Promise<Vistoria> {
   const baixar = async (nome: string, lado: 'entrada' | 'saida', quando: string) => {
     const resposta = await fetch(enderecoDoExemplo(nome, lado));
     if (!resposta.ok) throw new Error('exemplo fora do ar');
-    return { ...(await prepararFoto(await resposta.blob())), quando, daFoto: true };
+    return { ...(await prepararFoto(await resposta.blob())), quando, origem: 'camera' as const };
   };
   const itens = await Promise.all(
     FOTOS.map(async (item, i): Promise<Item> => ({
