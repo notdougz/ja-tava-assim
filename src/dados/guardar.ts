@@ -1,4 +1,4 @@
-import type { Vistoria } from './tipos';
+import type { Imagem, Item, Vistoria } from './tipos';
 
 /** O rascunho fica no próprio aparelho, para a pessoa poder fechar a página no meio da mudança. */
 const BANCO = 'ja-tava-assim';
@@ -30,6 +30,36 @@ async function usar<T>(modo: IDBTransactionMode, fazer: (gaveta: IDBObjectStore)
 
 export type Rascunho = 'entrada' | 'saida';
 
-export const guardar = (qual: Rascunho, vistoria: Vistoria) => usar('readwrite', (g) => g.put(vistoria, qual));
-export const buscar = (qual: Rascunho) => usar<Vistoria | undefined>('readonly', (g) => g.get(qual));
+type Guardada = Omit<Imagem, 'jpeg'> & { bytes: ArrayBuffer };
+type ItemGuardado = Omit<Item, 'entrada' | 'saida'> & { entrada: Guardada; saida?: Guardada };
+
+// O Safari em aba privada recusa Blob no banco, mas aceita os bytes soltos.
+const fechar = async ({ jpeg, ...resto }: Imagem): Promise<Guardada> => ({ ...resto, bytes: await jpeg.arrayBuffer() });
+const reabrir = ({ bytes, ...resto }: Guardada): Imagem => ({ ...resto, jpeg: new Blob([bytes], { type: 'image/jpeg' }) });
+
+export async function guardar(qual: Rascunho, { endereco, itens }: Vistoria) {
+  const prontos: ItemGuardado[] = await Promise.all(
+    itens.map(async ({ entrada, saida, ...item }) => ({
+      ...item,
+      entrada: await fechar(entrada),
+      ...(saida && { saida: await fechar(saida) }),
+    })),
+  );
+  await usar('readwrite', (g) => g.put({ endereco, itens: prontos }, qual));
+}
+
+export async function buscar(qual: Rascunho): Promise<Vistoria | undefined> {
+  const guardada = await usar<{ endereco: string; itens: ItemGuardado[] } | undefined>('readonly', (g) => g.get(qual));
+  return (
+    guardada && {
+      endereco: guardada.endereco,
+      itens: guardada.itens.map(({ entrada, saida, ...item }) => ({
+        ...item,
+        entrada: reabrir(entrada),
+        ...(saida && { saida: reabrir(saida) }),
+      })),
+    }
+  );
+}
+
 export const esquecer = (qual: Rascunho) => usar('readwrite', (g) => g.delete(qual));
