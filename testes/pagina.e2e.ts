@@ -36,6 +36,8 @@ test('da entrada até a saída, sem internet: as fotos não saem do aparelho', a
   await page.setInputFiles('#pdf', { name: 'entrada.pdf', mimeType: 'application/pdf', buffer: entrada });
   await expect(page.locator('.par')).toContainText('Mancha na parede');
   await expect(page.locator('.par')).toContainText('Entrada, 03/02/2025');
+  // Sem foto nova não existe comparação, então não existe PDF de saída.
+  await expect(page.locator('#saida').getByRole('button', { name: 'Fazer o PDF' })).toBeDisabled();
 
   await page.evaluate(() => {
     // Sem câmera neste teste: o botão cai na escolha de arquivo.
@@ -48,7 +50,7 @@ test('da entrada até a saída, sem internet: as fotos não saem do aparelho', a
   await escolha.setFiles('testes/arquivos/saida.jpg');
   await expect(page.locator('.par')).toContainText('Saída, 18/12/2026');
   await page.getByRole('radio', { name: 'Já tava assim' }).check();
-  await expect(page.locator('.barra:visible')).toContainText('1 de 1');
+  await expect(page.locator('.barra:visible')).toContainText('1 de 1 comparadas');
   const saida = await fazerPdf(page, 'saida');
   expect(saida.subarray(0, 5).toString()).toBe('%PDF-');
 
@@ -67,6 +69,18 @@ test('fechou a página no meio da mudança: o rascunho continua lá', async ({ p
   await expect(page.locator('.foto')).toHaveCount(0);
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.locator('.foto')).toHaveCount(1);
+});
+
+test('foto sem data: a pessoa pode dizer o dia', async ({ page }) => {
+  await page.goto('/#entrada');
+  await page.getByLabel('Sala', { exact: true }).setInputFiles('public/exemplo/sala-entrada.jpg');
+  await expect(page.locator('.foto')).toContainText('sem data, incluída em');
+  await page.getByLabel('Lembra o dia?').fill('2025-02-03');
+  await expect(page.locator('.foto')).toContainText('03/02/2025, data informada');
+  await page.getByRole('button', { name: 'Fazer o PDF' }).click();
+  await expect(page.getByRole('dialog')).toContainText('com 1 foto de 03/02/2025');
+  await page.evaluate(() => (location.hash = ''));
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('o exemplo abre pronto e a linha anda com o dedo e com o teclado', async ({ page }) => {

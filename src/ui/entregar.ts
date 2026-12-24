@@ -1,4 +1,4 @@
-import { agora, periodo } from '../dados/datas';
+import { agora, fotosDe } from '../dados/datas';
 import type { Vistoria } from '../dados/tipos';
 import { avisar, el } from './el';
 
@@ -21,9 +21,13 @@ export async function entregar(vistoria: Vistoria, tipo: 'entrada' | 'saida') {
   const arquivo = new File([pdf as BlobPart], `vistoria-de-${tipo}-${agora().slice(0, 10)}.pdf`, { type: 'application/pdf' });
   const daEntrada = tipo === 'entrada';
   const onde = vistoria.endereco ? ` do imóvel ${vistoria.endereco}` : ' do imóvel';
-  const quando = periodo(vistoria.itens.map((i) => (daEntrada ? i.entrada : (i.saida ?? i.entrada)).quando));
+  const faltam = vistoria.itens.filter((i) => !i.saida).map((i) => i.comodo);
+  const comparados = vistoria.itens.length - faltam.length;
+  const oQueTem = daEntrada
+    ? `${vistoria.itens.length} ${vistoria.itens.length === 1 ? 'foto' : 'fotos'}, ${tamanho(arquivo.size)}`
+    : `${comparados} ${comparados === 1 ? 'comparação' : 'comparações'}, ${tamanho(arquivo.size)}.${faltam.length ? ` Ficou sem foto nova: ${faltam.join(', ')}.` : ''}`;
   const recado = daEntrada
-    ? `Olá. Segue em anexo a minha vistoria de entrada${onde}, com ${vistoria.itens.length} fotos de ${quando}. Peço que confirmem o recebimento e juntem ao contrato.`
+    ? `Olá. Segue em anexo a minha vistoria de entrada${onde}, com ${fotosDe(vistoria.itens.map((i) => i.entrada))}. Peço que confirmem o recebimento e juntem ao contrato.`
     : `Olá. Segue em anexo a minha vistoria de saída${onde}, com as fotos da entrada e da saída lado a lado. Peço que confirmem o recebimento.`;
 
   const janela = el('dialog', { class: 'entrega', 'aria-labelledby': 'entrega-titulo' });
@@ -42,7 +46,7 @@ export async function entregar(vistoria: Vistoria, tipo: 'entrada' | 'saida') {
 
   janela.append(
     el('h2', { id: 'entrega-titulo' }, 'Seu PDF está pronto'),
-    el('p', {}, `${vistoria.itens.length} ${daEntrada ? 'fotos' : 'comparações'}, ${tamanho(arquivo.size)}`),
+    el('p', {}, oQueTem),
     el(
       'div',
       { class: 'portas' },
@@ -78,7 +82,11 @@ export async function entregar(vistoria: Vistoria, tipo: 'entrada' | 'saida') {
     el('blockquote', {}, recado),
     el('div', { class: 'pe' }, copiar, el('button', { type: 'button', class: 'ligacao', click: fechar }, 'Fechar')),
   );
-  janela.addEventListener('close', () => janela.remove());
+  addEventListener('hashchange', fechar);
+  janela.addEventListener('close', () => {
+    removeEventListener('hashchange', fechar);
+    janela.remove();
+  });
   janela.addEventListener('click', (e) => {
     if (e.target === janela) fechar();
   });

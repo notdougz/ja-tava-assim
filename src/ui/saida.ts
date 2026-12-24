@@ -1,4 +1,4 @@
-import { dia } from '../dados/datas';
+import { diaDa } from '../dados/datas';
 import { ErroDeFoto, prepararFoto } from '../dados/foto';
 import { buscar, esquecer, guardar } from '../dados/guardar';
 import { VEREDITOS, type Item, type Veredito, type Vistoria } from '../dados/tipos';
@@ -134,7 +134,7 @@ function parDeFotos(item: Item) {
     const foto = el('img', { src: enderecoDe(item.entrada.jpeg), alt: `${nomeDe(item)} na entrada` });
     foto.style.aspectRatio = String(item.entrada.largura / item.entrada.altura);
     const moldura = el('div', { class: 'moldura' }, foto, item.marca && criarCirculo(item.marca));
-    moldura.append(el('span', { class: 'etiqueta esquerda' }, `Entrada, ${dia(item.entrada.quando)}`));
+    moldura.append(el('span', { class: 'etiqueta esquerda' }, `Entrada, ${diaDa(item.entrada)}`));
     cartaz.append(
       moldura,
       el(
@@ -149,8 +149,8 @@ function parDeFotos(item: Item) {
   }
 
   const comparador = criarComparador(
-    { endereco: enderecoDe(item.entrada.jpeg), data: dia(item.entrada.quando) },
-    { endereco: enderecoDe(item.saida.jpeg), data: dia(item.saida.quando) },
+    { endereco: enderecoDe(item.entrada.jpeg), data: diaDa(item.entrada) },
+    { endereco: enderecoDe(item.saida.jpeg), data: diaDa(item.saida) },
     { proporcao: item.entrada.largura / item.entrada.altura, marca: item.marca, nome: nomeDe(item) },
   );
   if (item.marca) comparador.ir(item.marca.x * 100);
@@ -187,7 +187,8 @@ function parDeFotos(item: Item) {
       { class: 'fala' },
       el('h2', {}, item.comodo),
       item.nota && el('p', {}, item.nota),
-      el('div', { class: 'fitas', role: 'radiogroup', 'aria-label': `O que aconteceu em ${item.comodo}` }, ...opcoes),
+      el('p', { class: 'pergunta', id: `pergunta-${item.id}` }, 'O que aconteceu aqui?'),
+      el('div', { class: 'fitas', role: 'radiogroup', 'aria-labelledby': `pergunta-${item.id}` }, ...opcoes),
       botao('Trocar a foto da saída', 'ligacao'),
     ),
   );
@@ -196,9 +197,16 @@ function parDeFotos(item: Item) {
 
 function atualizarBarra() {
   const conta = raiz.querySelector('.barra strong');
-  if (!conta || !vistoria) return;
-  const prontos = vistoria.itens.filter((i) => i.saida && i.veredito).length;
-  conta.textContent = `${prontos} de ${vistoria.itens.length}`;
+  const fazer = raiz.querySelector<HTMLButtonElement>('.barra .botao');
+  if (!conta || !fazer || !vistoria) return;
+  const total = vistoria.itens.length;
+  const fotografados = vistoria.itens.filter((i) => i.saida).length;
+  const semFita = vistoria.itens.filter((i) => i.saida && !i.veredito).length;
+  // Sem nenhuma foto nova, não existe comparação para mandar.
+  fazer.disabled = fotografados === 0;
+  if (fotografados < total) conta.textContent = `${fotografados} de ${total} fotografadas.`;
+  else if (semFita > 0) conta.textContent = `Falta colar ${semFita === 1 ? 'uma fita' : `${semFita} fitas`}.`;
+  else conta.textContent = `${total} de ${total} comparadas.`;
 }
 
 function desenhar() {
@@ -227,7 +235,7 @@ function desenhar() {
         'p',
         {},
         el('strong', {}, ''),
-        ' comparadas. ',
+        ' ',
         el(
           'button',
           {
