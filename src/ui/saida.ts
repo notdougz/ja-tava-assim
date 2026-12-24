@@ -60,8 +60,12 @@ async function desenharPorta() {
     el(
       'div',
       { class: 'solte' },
-      el('p', { class: 'grande' }, 'Solte aqui o PDF da entrada'),
-      el('p', {}, 'As fotos daquele dia voltam, e você tira as novas no mesmo ângulo.'),
+      el('p', { class: 'grande' }, 'Abra aqui o PDF da entrada'),
+      el(
+        'p',
+        {},
+        'É o que você mandou para a imobiliária por e-mail. As fotos daquele dia voltam, e você tira as novas no mesmo ângulo.',
+      ),
       entrada,
       el('label', { class: 'botao', for: 'pdf' }, 'Escolher o PDF'),
       quantas > 0 &&
@@ -205,7 +209,7 @@ function atualizarBarra() {
   // Sem nenhuma foto nova, não existe comparação para mandar.
   fazer.disabled = fotografados === 0;
   if (fotografados < total) conta.textContent = `${fotografados} de ${total} fotografadas.`;
-  else if (semFita > 0) conta.textContent = `Falta colar ${semFita === 1 ? 'uma fita' : `${semFita} fitas`}.`;
+  else if (semFita > 0) conta.textContent = `Falta dizer o que aconteceu em ${semFita} ${semFita === 1 ? 'foto' : 'fotos'}.`;
   else conta.textContent = `${total} de ${total} comparadas.`;
 }
 

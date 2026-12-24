@@ -206,7 +206,7 @@ function desenhar() {
         el(
           'p',
           { class: 'conselho' },
-          'Comece pela sala. Primeiro a parede inteira, depois chegue perto de cada mancha, risco ou coisa quebrada. Pode usar fotos que já estão no celular.',
+          'Comece pela sala. Primeiro a parede inteira, depois chegue perto de cada mancha, risco ou coisa quebrada. Pode usar fotos que já estão no celular. No fim, tudo vira um PDF que fica com você.',
         ),
     ),
     ...grupos.map((nome) =>

@@ -23,9 +23,15 @@ export async function entregar(vistoria: Vistoria, tipo: 'entrada' | 'saida') {
   const onde = vistoria.endereco ? ` do imóvel ${vistoria.endereco}` : ' do imóvel';
   const faltam = vistoria.itens.filter((i) => !i.saida).map((i) => i.comodo);
   const comparados = vistoria.itens.length - faltam.length;
+  const semResposta = vistoria.itens.filter((i) => i.saida && !i.veredito).map((i) => i.comodo);
+  const pendencias = [
+    !vistoria.endereco && 'Está sem o endereço.',
+    !daEntrada && faltam.length > 0 && `Ficou sem foto nova: ${faltam.join(', ')}.`,
+    !daEntrada && semResposta.length > 0 && `Ficou sem dizer o que aconteceu: ${semResposta.join(', ')}.`,
+  ].filter(Boolean);
   const oQueTem = daEntrada
-    ? `${vistoria.itens.length} ${vistoria.itens.length === 1 ? 'foto' : 'fotos'}, ${tamanho(arquivo.size)}`
-    : `${comparados} ${comparados === 1 ? 'comparação' : 'comparações'}, ${tamanho(arquivo.size)}.${faltam.length ? ` Ficou sem foto nova: ${faltam.join(', ')}.` : ''}`;
+    ? `${vistoria.itens.length} ${vistoria.itens.length === 1 ? 'foto' : 'fotos'}, ${tamanho(arquivo.size)}.`
+    : `${comparados} ${comparados === 1 ? 'comparação' : 'comparações'}, ${tamanho(arquivo.size)}.`;
   const recado = daEntrada
     ? `Olá. Segue em anexo a minha vistoria de entrada${onde}, com ${fotosDe(vistoria.itens.map((i) => i.entrada))}. Peço que confirmem o recebimento e juntem ao contrato.`
     : `Olá. Segue em anexo a minha vistoria de saída${onde}, com as fotos da entrada e da saída lado a lado. Peço que confirmem o recebimento.`;
@@ -47,6 +53,7 @@ export async function entregar(vistoria: Vistoria, tipo: 'entrada' | 'saida') {
   janela.append(
     el('h2', { id: 'entrega-titulo' }, 'Seu PDF está pronto'),
     el('p', {}, oQueTem),
+    ...(pendencias.length > 0 ? [el('p', { class: 'pendencias' }, pendencias.join(' '))] : []),
     el(
       'div',
       { class: 'portas' },
