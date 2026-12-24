@@ -30,7 +30,8 @@ function montarVitrine() {
   const vitrine = document.getElementById('vitrine')!;
   vitrine.append(comparador.elemento);
 
-  const alvo = porta.x * 100;
+  // Para logo depois do estrago: do lado da entrada ele aparece inteiro.
+  const alvo = 42;
   if (semMovimento.matches) return comparador.ir(alvo);
   comparador.ir(0);
   const imagens = [...vitrine.querySelectorAll('img')].map((i) => i.decode().catch(() => undefined));
