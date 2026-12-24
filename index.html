@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Já tava assim</title>
+    <meta
+      name="description"
+      content="Fotografe o imóvel alugado na entrada e compare na saída, antes que cobrem por um estrago que já estava lá. Grátis, sem cadastro, e as fotos não saem do seu aparelho."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#e6eae8" />
+    <meta property="og:title" content="Já tava assim" />
+    <meta property="og:description" content="Fotografe o imóvel na entrada. Prove na saída." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:image" content="https://jatavaassim.techdoug.com/cartao.png" />
+    <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/ui/estilo.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href="#">Já tava assim</a>
+      <a href="https://github.com/notdougz/ja-tava-assim">Código aberto</a>
+    </header>
+
+    <main id="inicio">
+      <section class="abertura">
+        <div class="fala">
+          <h1>
+            <span class="fita">Fotografe na entrada.</span>
+            <span class="fita">Prove na saída.</span>
+          </h1>
+          <p class="chamada">
+            Quem aluga paga por estrago que já estava lá, porque ninguém guardou a foto. Aqui você guarda, em um PDF com data.
+          </p>
+          <nav class="portas" aria-label="Por onde começar">
+            <a class="botao" href="#entrada">Estou entrando</a>
+            <a class="botao claro" href="#saida">Estou saindo</a>
+          </nav>
+          <p class="garantia">Sem cadastro. As fotos não saem do seu aparelho.</p>
+          <p><a href="#exemplo">Ver uma saída pronta</a></p>
+        </div>
+        <div class="na-parede" id="vitrine"></div>
+      </section>
+
+      <section class="passos">
+        <h2>Quinze minutos com a chave na mão</h2>
+        <ol>
+          <li>
+            <h3>Fotografe cada cômodo</h3>
+            <p>A parede inteira e, bem de perto, cada mancha, risco e azulejo trincado.</p>
+          </li>
+          <li>
+            <h3>Mande o PDF no mesmo dia</h3>
+            <p>Por e-mail, para a imobiliária. O e-mail tem data e ninguém muda depois. Essa é a sua prova.</p>
+          </li>
+          <li>
+            <h3>Na saída, solte o PDF aqui</h3>
+            <p>As fotos voltam. A câmera mostra a antiga por baixo para você repetir o mesmo ângulo.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="duvidas">
+        <div>
+          <h2>O que a lei diz?</h2>
+          <p>
+            Que você devolve o imóvel como recebeu, "salvo as deteriorações decorrentes do seu uso normal". Está no artigo 23 da
+            <a href="https://www.planalto.gov.br/ccivil_03/leis/l8245.htm">Lei do Inquilinato</a>. Tinta que amarelou é uso. Porta
+            quebrada, não.
+          </p>
+        </div>
+        <div>
+          <h2>Já moro aqui. Perdi a hora?</h2>
+          <p>
+            Não. Junte as fotos do dia da mudança que ainda estão no celular. A data que a câmera gravou vai junto para o PDF.
+          </p>
+        </div>
+        <div>
+          <h2>As fotos vão para onde?</h2>
+          <p>
+            Para lugar nenhum. Quem monta o PDF é o seu próprio navegador. O lugar e o aparelho, que a câmera escreve escondido na
+            foto, são apagados.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <main id="entrada" hidden></main>
+    <main id="saida" hidden></main>
+
+    <footer class="rodape">
+      <p>
+        Feito por <a href="https://techdoug.com">Douglas Oliveira</a>. Licença MIT,
+        <a href="https://github.com/notdougz/ja-tava-assim">veja o código</a>.
+      </p>
+    </footer>
+
+    <div id="avisos" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
