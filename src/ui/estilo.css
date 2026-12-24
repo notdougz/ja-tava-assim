@@ -135,8 +135,10 @@ textarea {
   transition: background-color 0.15s;
 }
 
-.botao:hover {
-  background: #33413d;
+@media (hover: hover) {
+  .botao:hover {
+    background: #33413d;
+  }
 }
 
 .botao.claro {
@@ -144,8 +146,10 @@ textarea {
   color: var(--tinta);
 }
 
-.botao.claro:hover {
-  background: var(--branco);
+@media (hover: hover) {
+  .botao.claro:hover {
+    background: var(--branco);
+  }
 }
 
 .botao:disabled {
@@ -634,9 +638,11 @@ textarea {
   cursor: pointer;
 }
 
-.comodo:hover,
-.opcao:hover {
-  filter: brightness(1.07);
+@media (hover: hover) {
+  .comodo:hover,
+  .opcao:hover {
+    filter: brightness(1.07);
+  }
 }
 
 .comodo:has(:focus-visible),
