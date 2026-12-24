@@ -8,8 +8,14 @@ interface Lado {
 export interface Comparador {
   elemento: HTMLElement;
   ir(corte: number): void;
-  /** Passa a linha de um lado ao outro e para no corte pedido. */
-  passear(ate: number): void;
+  /** Leva a linha por uma sequência de paradas, sozinha, até a pessoa pôr a mão. */
+  passear(paradas: Parada[]): void;
+}
+
+interface Parada {
+  ate: number;
+  /** Milissegundos para chegar. Com o mesmo lugar da parada anterior, é uma espera. */
+  em: number;
 }
 
 /** As duas fotos no mesmo quadro, com uma linha que a pessoa arrasta. À esquerda a entrada, à direita a saída. */
@@ -74,17 +80,24 @@ export function criarComparador(
   return {
     elemento,
     ir,
-    passear(ate) {
+    passear(paradas) {
       parar();
-      const inicio = performance.now();
-      const duracao = 2600;
+      let de = Number(controle.value);
+      let inicio = performance.now();
+      let vez = 0;
       const andar = (agora: number) => {
-        const t = Math.min(1, (agora - inicio) / duracao);
+        const parada = paradas[vez];
+        if (!parada) return void (passeio = undefined);
+        const t = Math.min(1, (agora - inicio) / parada.em);
         const suave = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-        ir(96 + (ate - 96) * suave);
-        passeio = t < 1 ? requestAnimationFrame(andar) : undefined;
+        ir(de + (parada.ate - de) * suave);
+        if (t === 1) {
+          de = parada.ate;
+          inicio = agora;
+          vez++;
+        }
+        passeio = requestAnimationFrame(andar);
       };
-      ir(96);
       passeio = requestAnimationFrame(andar);
     },
   };

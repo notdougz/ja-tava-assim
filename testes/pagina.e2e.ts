@@ -22,7 +22,7 @@ test('da entrada até a saída, sem internet: as fotos não saem do aparelho', a
   page.on('request', (r) => pedidos.push(`${r.method()} ${r.url()}`));
   await context.setOffline(true);
 
-  await page.getByRole('link', { name: 'Estou entrando' }).click();
+  await page.getByRole('link', { name: 'Peguei a chave' }).click();
   await page.getByLabel('Endereço do imóvel').fill('Rua das Mangueiras, 120');
   await page.getByLabel('Sala', { exact: true }).setInputFiles('testes/arquivos/entrada.jpg');
   const foto = page.locator('.foto');
@@ -101,6 +101,6 @@ test('PDF de outro lugar recebe uma saída clara', async ({ page }) => {
   await page.goto('/#saida');
   await page.setInputFiles('#pdf', { name: 'conta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 oi') });
   await expect(page.locator('#avisos')).toContainText('PDF');
-  await expect(page.getByText('Solte aqui o PDF da entrada')).toBeVisible();
+  await expect(page.getByText('Abra aqui o PDF da entrada')).toBeVisible();
   expect(await semRolarParaOLado(page)).toBe(true);
 });

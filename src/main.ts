@@ -16,17 +16,32 @@ function montarVitrine() {
     { endereco: enderecoDoExemplo('porta', 'saida'), data: '18/12/2026' },
     { proporcao: 1760 / 1328, marca: porta, nome: 'a porta do quarto' },
   );
-  comparador.elemento.append(el('span', { class: 'fita colada' }, 'Já tava assim'));
-  document.getElementById('vitrine')!.append(comparador.elemento);
+  // A história em uma foto: a cobrança chega, a foto antiga mostra que o estrago já existia, e a fita responde.
+  comparador.elemento.append(
+    el(
+      'div',
+      { class: 'cobranca' },
+      el('p', {}, 'Cobrança da imobiliária'),
+      el('p', {}, 'Porta danificada'),
+      el('strong', {}, 'R$ 258,00'),
+      el('span', { class: 'fita colada' }, 'Já tava assim'),
+    ),
+  );
+  const vitrine = document.getElementById('vitrine')!;
+  vitrine.append(comparador.elemento);
 
   const alvo = porta.x * 100;
   if (semMovimento.matches) return comparador.ir(alvo);
-  const vitrine = document.getElementById('vitrine')!;
-  comparador.ir(96);
+  comparador.ir(0);
   const imagens = [...vitrine.querySelectorAll('img')].map((i) => i.decode().catch(() => undefined));
   void Promise.all(imagens).then(() => {
     vitrine.classList.add('animar');
-    comparador.passear(alvo);
+    comparador.passear([
+      { ate: 0, em: 1500 },
+      { ate: 100, em: 1500 },
+      { ate: 100, em: 700 },
+      { ate: alvo, em: 1100 },
+    ]);
   });
 }
 
