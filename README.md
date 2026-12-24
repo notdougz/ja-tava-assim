@@ -1,10 +1,10 @@
 # Já tava assim
 
-Fotografe o imóvel alugado na entrada. Prove na saída.
+Não pague por estrago que já estava lá. Fotografe o imóvel alugado no dia em que pegar a chave e, quando devolver, mostre o antes e o depois.
 
 **[jatavaassim.techdoug.com](https://jatavaassim.techdoug.com)**, grátis e sem cadastro. As fotos não saem do seu aparelho.
 
-![Duas fotos da mesma porta, com uma linha no meio: a da entrada, de 2025, e a da saída, de 2026. O descascado embaixo está circulado nas duas, com uma fita azul escrito "Já tava assim"](docs/tela.png)
+![Duas fotos da mesma porta, com uma linha no meio: a da entrada, de 2025, e a da saída, de 2026. O descascado embaixo está circulado nas duas. Ao lado, a cobrança de R$ 258,00 por porta danificada, com uma fita azul colada em cima: "Já tava assim"](docs/tela.png)
 
 ## A dor
 
@@ -13,7 +13,7 @@ A pessoa devolve a chave e recebe a conta de um estrago que já estava lá quand
 ## Como funciona
 
 1. **Na entrada**, você toca no cômodo, fotografa e circula o defeito. Sai um PDF com a data de cada foto, para mandar por e-mail à imobiliária no mesmo dia.
-2. **Na saída**, você solta aquele mesmo PDF na página. As fotos voltam, e a câmera mostra a antiga transparente por cima, para repetir o ângulo.
+2. **Na saída**, você solta aquele mesmo PDF na página. As fotos estão dentro dele, por isso não precisa de login: elas voltam em qualquer aparelho. A câmera mostra a antiga transparente por cima, para repetir o ângulo.
 3. Você arrasta a linha entre as duas fotos e cola uma fita: já tava assim, desgaste do uso ou vou consertar. Sai um segundo PDF, com tudo lado a lado.
 
 Já mora no imóvel? Dá para montar a entrada hoje com as fotos antigas do celular. A data que a câmera gravou vai junto.
