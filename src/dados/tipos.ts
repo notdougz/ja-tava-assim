@@ -1,14 +1,16 @@
 /** O que cada foto da saída mostra em relação à da entrada. */
 export type Veredito = 'ja-tava' | 'uso' | 'conserto';
 
+export type Origem = 'camera' | 'pessoa' | 'agora';
+
 export interface Imagem {
   jpeg: Blob;
   largura: number;
   altura: number;
   /** Quando a foto foi tirada, no horário do aparelho: AAAA-MM-DDTHH:MM. */
   quando: string;
-  /** Verdadeiro se a data veio da própria foto. Falso se é só a hora em que ela entrou aqui. */
-  daFoto: boolean;
+  /** De onde veio a data: gravada pela câmera, contada pela pessoa ou só a hora em que a foto entrou aqui. */
+  origem: Origem;
 }
 
 export interface Item {

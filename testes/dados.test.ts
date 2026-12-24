@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFHexString, PDFName } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { agora, diaEHora, periodo } from '../src/dados/datas';
+import { agora, diaDa, diaEHora, fotosDe, legenda, periodo } from '../src/dados/datas';
 import { dataDaCamera } from '../src/dados/exif';
 import { ErroDePdf, gerarPdf, lerPdf, resumoDaSaida } from '../src/dados/pdf';
 import type { Imagem, Item, Vistoria } from '../src/dados/tipos';
@@ -15,7 +15,7 @@ const imagem = async (nome: string, quando: string): Promise<Imagem> => ({
   largura: 640,
   altura: 480,
   quando,
-  daFoto: true,
+  origem: 'camera',
 });
 
 async function vistoria(quantas: number, comSaida = false): Promise<Vistoria> {
@@ -48,6 +48,15 @@ describe('data da foto', () => {
     expect(diaEHora('2025-02-03T14:32')).toBe('03/02/2025 às 14:32');
     expect(periodo(['2025-02-05T10:00', '2025-02-03T14:32'])).toBe('03/02/2025 a 05/02/2025');
   });
+});
+
+it('foto sem data nunca vira foto de hoje', async () => {
+  const com = await imagem('entrada.jpg', '2025-02-03T14:32');
+  const sem: Imagem = { ...com, quando: '2026-12-24T09:05', origem: 'agora' };
+  expect(legenda(sem)).toBe('sem data, incluída em 24/12/2026 às 09:05');
+  expect(legenda({ ...com, origem: 'pessoa' })).toBe('03/02/2025, data informada');
+  expect(diaDa(sem)).toBe('sem data');
+  expect(fotosDe([com, com, sem])).toBe('2 fotos de 03/02/2025 e 1 foto sem data, incluída em 24/12/2026');
 });
 
 describe('PDF', () => {

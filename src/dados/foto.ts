@@ -38,6 +38,6 @@ export async function prepararFoto(arquivo: Blob): Promise<Imagem> {
     largura: canvas.width,
     altura: canvas.height,
     quando: data ?? agora(),
-    daFoto: data !== undefined,
+    origem: data ? 'camera' : 'agora',
   };
 }

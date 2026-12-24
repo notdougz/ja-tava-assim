@@ -65,7 +65,7 @@ export async function fotografarIgual(antiga: Imagem, nome: string): Promise<Ima
           canvas.width,
           canvas.height,
         );
-      terminar({ jpeg: await emJpeg(canvas), largura: canvas.width, altura: canvas.height, quando: agora(), daFoto: true });
+      terminar({ jpeg: await emJpeg(canvas), largura: canvas.width, altura: canvas.height, quando: agora(), origem: 'camera' });
     };
 
     janela.append(
@@ -89,6 +89,7 @@ export async function fotografarIgual(antiga: Imagem, nome: string): Promise<Ima
       janela.remove();
       pronto(resposta);
     });
+    addEventListener('hashchange', () => janela.close(), { once: true });
     document.body.append(janela);
     janela.showModal();
   });

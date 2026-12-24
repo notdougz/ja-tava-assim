@@ -1,7 +1,7 @@
 import { PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import type { PDFFont, PDFImage, PDFPage } from '@cantoo/pdf-lib';
-import { dia, diaEHora, periodo } from './datas';
-import { VEREDITOS, type Imagem, type Item, type Veredito, type Vistoria } from './tipos';
+import { agora, fotosDe, legenda } from './datas';
+import { VEREDITOS, type Imagem, type Item, type Origem, type Veredito, type Vistoria } from './tipos';
 
 export class ErroDePdf extends Error {}
 
@@ -109,8 +109,8 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
   };
   const embutir = async (imagem: Imagem) => doc.embedJpg(new Uint8Array(await imagem.jpeg.arrayBuffer()));
 
-  const entradas = periodo(vistoria.itens.map((i) => i.entrada.quando));
-  const saidas = periodo(vistoria.itens.flatMap((i) => (i.saida ? [i.saida.quando] : [])));
+  const comparados = vistoria.itens.filter((i) => i.saida);
+  const faltam = vistoria.itens.length - comparados.length;
 
   novaPagina();
   pagina.drawRectangle({ x: 0, y: A - 8, width: L, height: 8, color: fita });
@@ -121,11 +121,17 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
     y -= 17;
   }
   y -= 4;
-  const linhaDeDatas = deSaida
-    ? `Entrada: ${entradas}. Saída: ${saidas}. ${plural(vistoria.itens.length, 'item comparado', 'itens comparados')}.`
-    : `Fotos de ${entradas}. ${plural(vistoria.itens.length, 'foto', 'fotos')}.`;
-  escrever(linhaDeDatas, MARGEM, y, 10.5, normal, cinza);
-  y -= 16;
+  const linhasDeDatas = deSaida
+    ? [
+        `Entrada: ${fotosDe(vistoria.itens.map((i) => i.entrada))}.`,
+        `Saída: ${fotosDe(comparados.map((i) => i.saida!))}.${faltam ? ` ${plural(faltam, 'item ficou', 'itens ficaram')} sem foto na saída.` : ''}`,
+      ]
+    : [`${fotosDe(vistoria.itens.map((i) => i.entrada))}.`];
+  for (const linha of linhasDeDatas) {
+    escrever(linha, MARGEM, y, 10.5, normal, cinza);
+    y -= 14;
+  }
+  y -= 3;
   if (deSaida) {
     const resumo = resumoDaSaida(vistoria.itens);
     if (resumo) escrever(`${resumo[0]!.toUpperCase()}${resumo.slice(1)}.`, MARGEM, y, 10.5, forte);
@@ -169,7 +175,6 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
       borderWidth: 2.2,
     });
   };
-  const legendaDaData = (imagem: Imagem) => (imagem.daFoto ? diaEHora(imagem.quando) : `incluída em ${diaEHora(imagem.quando)}`);
 
   if (deSaida) {
     const alturaDoPar = alturaDaFoto + 74;
@@ -202,8 +207,8 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
         escrever('Sem foto na saída', direita + 12, y - 12, 10, normal, cinza);
       }
       y -= alturaDaFoto + 7;
-      escrever(`Entrada, ${legendaDaData(item.entrada)}`, MARGEM, y, 9, normal, cinza);
-      if (item.saida) escrever(`Saída, ${legendaDaData(item.saida)}`, direita, y, 9, normal, cinza);
+      escrever(`Entrada, ${legenda(item.entrada)}`, MARGEM, y, 9, normal, cinza);
+      if (item.saida) escrever(`Saída, ${legenda(item.saida)}`, direita, y, 9, normal, cinza);
       y -= 14;
       if (item.nota) for (const linha of quebrar(item.nota, normal, 10, LARGURA_UTIL, 1)) escrever(linha, MARGEM, y, 10);
       y -= 31;
@@ -229,7 +234,7 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
       const imagem = await embutir(item.entrada);
       circular(pendurar(imagem, x, y), item.marca);
       let abaixo = y - alturaDaFoto - 7;
-      escrever(legendaDaData(item.entrada), x, abaixo, 9, normal, cinza);
+      escrever(legenda(item.entrada), x, abaixo, 9, normal, cinza);
       abaixo -= 13;
       for (const linha of quebrar(item.nota, normal, 10, larguraDaFoto)) {
         escrever(linha, x, abaixo, 10);
@@ -258,7 +263,7 @@ export async function gerarPdf(vistoria: Vistoria): Promise<Uint8Array> {
 
   const ficha: FichaGuardada = { versao: VERSAO, endereco: vistoria.endereco, itens: guardadas };
   doc.catalog.set(FICHA, PDFHexString.fromText(JSON.stringify(ficha)));
-  doc.setTitle(`${deSaida ? 'Vistoria de saída' : 'Vistoria de entrada'}, ${dia(vistoria.itens[0]?.entrada.quando ?? '')}`);
+  doc.setTitle([deSaida ? 'Vistoria de saída' : 'Vistoria de entrada', vistoria.endereco].filter(Boolean).join(', '));
   doc.setLanguage('pt-BR');
   return doc.save();
 }
@@ -301,8 +306,8 @@ export async function lerPdf(arquivo: ArrayBuffer): Promise<Vistoria> {
       jpeg: new Blob([foto.contents.slice()], { type: 'image/jpeg' }),
       largura: medida(guardada.largura),
       altura: medida(guardada.altura),
-      quando: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(String(guardada.quando)) ? String(guardada.quando) : '',
-      daFoto: guardada.daFoto === true,
+      quando: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(String(guardada.quando)) ? String(guardada.quando) : agora(),
+      origem: ORIGENS.find((o) => o === guardada.origem) ?? 'agora',
     };
   };
   // O PDF pode ter vindo de outra pessoa: só passa o que tem o formato esperado.
@@ -323,5 +328,6 @@ export async function lerPdf(arquivo: ArrayBuffer): Promise<Vistoria> {
   };
 }
 
+const ORIGENS: Origem[] = ['camera', 'pessoa', 'agora'];
 const texto = (valor: unknown, maximo: number) => (typeof valor === 'string' ? valor.slice(0, maximo) : '');
 const medida = (valor: unknown) => (Number(valor) > 0 && Number(valor) < 20_000 ? Number(valor) : 1);

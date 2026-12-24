@@ -1,4 +1,4 @@
-import { diaEHora } from '../dados/datas';
+import { agora, legenda } from '../dados/datas';
 import { ErroDeFoto, prepararFoto } from '../dados/foto';
 import { buscar, esquecer, guardar } from '../dados/guardar';
 import { COMODOS, type Item, type Vistoria } from '../dados/tipos';
@@ -114,6 +114,22 @@ function fotoMarcavel(item: Item) {
   return moldura;
 }
 
+/** Foto que passou por aplicativo de conversa perde a data. Quem lembra o dia pode dizer, e o PDF conta que foi informado. */
+function perguntarData(item: Item, dataEscrita: HTMLElement) {
+  const hoje = agora().slice(0, 10);
+  const campo = el('input', { type: 'date', max: hoje });
+  if (item.entrada.origem === 'pessoa') campo.value = item.entrada.quando.slice(0, 10);
+  const incluida = agora();
+  campo.addEventListener('change', () => {
+    const vale = campo.value !== '' && campo.value <= hoje;
+    item.entrada.origem = vale ? 'pessoa' : 'agora';
+    item.entrada.quando = vale ? `${campo.value}T00:00` : incluida;
+    dataEscrita.textContent = legenda(item.entrada);
+    anotar();
+  });
+  return el('label', { class: 'sabe' }, 'Lembra o dia?', campo);
+}
+
 function cartao(item: Item) {
   const nota = el('textarea', {
     rows: '2',
@@ -126,6 +142,7 @@ function cartao(item: Item) {
     item.nota = nota.value;
     anotar();
   });
+  const dataEscrita = el('span', {}, legenda(item.entrada));
   const cartaz = el(
     'article',
     { class: 'foto', 'data-id': item.id },
@@ -134,7 +151,7 @@ function cartao(item: Item) {
     el(
       'p',
       { class: 'data' },
-      item.entrada.daFoto ? diaEHora(item.entrada.quando) : `Sem data na foto, incluída em ${diaEHora(item.entrada.quando)}`,
+      dataEscrita,
       el(
         'button',
         {
@@ -150,6 +167,7 @@ function cartao(item: Item) {
         'Tirar',
       ),
     ),
+    item.entrada.origem !== 'camera' && perguntarData(item, dataEscrita),
   );
   return cartaz;
 }
